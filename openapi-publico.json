@@ -182,7 +182,7 @@
           "Enriquecimento"
         ],
         "summary": "Consultar CNPJ na Receita Federal",
-        "description": "Consulta dados públicos de um CNPJ na Receita Federal. Retorna razão social, situação cadastral (com motivo e situação especial), data de abertura, matriz ou filial, CNAE, endereço, telefones, e-mail, quadro societário e a opção pelo Simples Nacional e pelo MEI. Simples e MEI vêm da base mensal da Receita Federal; na consulta ao vivo (force_fresh=true) esses campos voltam null.",
+        "description": "Consulta dados públicos de um CNPJ na Receita Federal. Retorna razão social, situação cadastral (com motivo e situação especial), data de abertura, matriz ou filial, CNAE, endereço, telefones, e-mail, quadro societário e a opção pelo Simples Nacional e pelo MEI. Simples e MEI vêm da base mensal da Receita Federal; na consulta ao vivo (force_fresh=true) esses campos voltam null. `enquadramento_tributario` resume o regime tributário (Simples, MEI, Lucro Presumido, Lucro Real) com o ano do dado.",
         "operationId": "consultar_cnpj_api_consultar_cnpj_get",
         "parameters": [
           {
@@ -426,7 +426,7 @@
           "CND Estadual"
         ],
         "summary": "Consultar CND Estadual por UF",
-        "description": "Consulta Certidão Negativa de Débitos Estadual (ICMS) para uma UF específica. Retorna status da certidão e PDF em base64. Com `emitir_nova=true`, vai ao órgão de novo mesmo que a certidão tenha sido consultada nas últimas 24 horas.",
+        "description": "Consulta Certidão Negativa de Débitos Estadual (ICMS) para uma UF específica. No RJ, emite online a Certidão Conjunta de Regularidade Fiscal (CCRF) da SEFAZ/PGE, que pode ser CND, CPD ou CPEN, tem validade de 30 dias e devolve o PDF oficial. A CPEN-PGE avulsa é uma exceção e não é emitida por esta rota. Retorna status da certidão e PDF em base64. Com `emitir_nova=true`, vai ao órgão de novo mesmo que a certidão tenha sido consultada nas últimas 24 horas.",
         "operationId": "consultar_cnd_api_consultar_cnd_get",
         "parameters": [
           {
@@ -457,10 +457,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "CNPJ do contribuinte",
+              "description": "CNPJ do contribuinte (numérico ou alfanumérico)",
               "title": "Cnpj"
             },
-            "description": "CNPJ do contribuinte"
+            "description": "CNPJ do contribuinte (numérico ou alfanumérico)"
           },
           {
             "name": "emitir_nova",
@@ -687,7 +687,7 @@
           "CND Estadual"
         ],
         "summary": "Validar CND Estadual pelo código da certidão",
-        "description": "Confere na fonte uma certidão estadual já emitida, pelo número ou código de autenticidade impresso nela. Use quando o órgão não emite a certidão por CPF/CNPJ para terceiros: RJ (empresa inscrita no ICMS) e MG (certidão positiva). Devolve se a certidão é autêntica, se ainda vale, o tipo (negativa/positiva) e o PDF. Disponível para MG e RJ.",
+        "description": "Confere na fonte uma certidão estadual já emitida, pelo número ou código de autenticidade impresso nela. No RJ, aceita CCRF por UUID hifenizado ou código estruturado e CRF Unificada legada pelo número de 13 dígitos. Use quando o órgão não emite a certidão por CPF/CNPJ para terceiros: MG (certidão positiva). Devolve se a certidão é autêntica, se ainda vale, o tipo (negativa/positiva) e o PDF. Disponível para MG e RJ.",
         "operationId": "validar_cnd_estadual_api_validar_cnd_get",
         "parameters": [
           {
@@ -707,10 +707,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "MG: código de autenticidade (32 caracteres). RJ: número da certidão (ex.: 2026.1.8937822-5) ou código de verificação de autenticidade (32 caracteres).",
+              "description": "MG: código de autenticidade (32 caracteres). RJ: UUID hifenizado da CCRF (ex.: 00000000-0000-4000-8000-000000000001) ou código estruturado; ou número de 13 dígitos da CRF Unificada legada. Código do Fisco Fácil com 32 caracteres responde 422, sem validação automática.",
               "title": "Codigo"
             },
-            "description": "MG: código de autenticidade (32 caracteres). RJ: número da certidão (ex.: 2026.1.8937822-5) ou código de verificação de autenticidade (32 caracteres)."
+            "description": "MG: código de autenticidade (32 caracteres). RJ: UUID hifenizado da CCRF (ex.: 00000000-0000-4000-8000-000000000001) ou código estruturado; ou número de 13 dígitos da CRF Unificada legada. Código do Fisco Fácil com 32 caracteres responde 422, sem validação automática."
           }
         ],
         "responses": {
@@ -1433,7 +1433,7 @@
           "Simples Nacional"
         ],
         "summary": "Consultar Optante pelo Simples Nacional",
-        "description": "Consulta ao vivo na Receita Federal. Retorna situação no Simples Nacional (com data da opção), SIMEI, regimes regulares IBS/CBS (Reforma Tributária) e eventos futuros. Resultados ficam em cache por 24h.",
+        "description": "Consulta ao vivo na Receita Federal. Retorna situação no Simples Nacional (com data da opção), SIMEI, regimes regulares IBS/CBS (Reforma Tributária) e eventos futuros. `regime_regular_ibs_cbs` responde direto se a empresa optou por recolher IBS/CBS fora do DAS e a partir de quando (a opção para 2027 aparece nos eventos futuros, com a situação de hoje ainda 'Não optante'). Resultados ficam em cache por 24h.",
         "operationId": "consultar_simples_nacional_endpoint_api_consultar_simples_nacional_get",
         "parameters": [
           {
@@ -6810,7 +6810,7 @@
         "examples": [
           {
             "cached": false,
-            "document": "12345678000195",
+            "document": "99999999000191",
             "document_type": "cnpj",
             "request_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             "result": {
@@ -7105,11 +7105,11 @@
         "examples": [
           {
             "cached": false,
-            "cnpj": "12345678000195",
+            "cnpj": "99999999000191",
             "request_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             "result": {
-              "nome_fantasia": "FAZENDA BOA VISTA",
-              "razao_social": "AGROPECUARIA BOA VISTA LTDA",
+              "nome_fantasia": "",
+              "razao_social": "EMPRESA DE HOMOLOGACAO 0191 LTDA",
               "situacao_cadastral": "ATIVA"
             },
             "source_status": {
@@ -7390,7 +7390,18 @@
               }
             ],
             "title": "Regime Tributario",
-            "description": "Historico da forma de tributacao por ano (ex.: LUCRO REAL, LUCRO PRESUMIDO), em ordem crescente de ano, da base mensal da Receita Federal. Lista vazia = a base nao tem declaracao para o CNPJ; None = a fonte desta consulta nao informou."
+            "description": "Historico da forma de tributacao por ano (ex.: LUCRO REAL, LUCRO PRESUMIDO), em ordem crescente de ano, da base mensal da Receita Federal. Lista vazia = a base nao tem declaracao para o CNPJ; None = a fonte desta consulta nao informou. `cnpj_da_scp` vem preenchido quando a linha e de uma sociedade em conta de participacao (SCP) da empresa."
+          },
+          "enquadramento_tributario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnquadramentoTributarioCNPJ"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Regime tributario da empresa numa resposta so. `irpj`: SIMPLES NACIONAL ou MEI (base mensal da Receita Federal) ou a forma de tributacao da ultima declaracao anual (ECF), com o ano em `ano_calendario`. `fonte` e `base_mensal` (Simples e MEI) ou `ecf` (declaracao anual). `produtor_rural_pf` e true quando a natureza juridica e 412-0 (produtor rural pessoa fisica). `irpj` volta null na consulta ao vivo, quando a Receita nao tem declaracao recente para o CNPJ, quando a empresa saiu do Simples ou do MEI depois da ultima declaracao e em CNPJ de filial sem declaracao propria."
           }
         },
         "type": "object",
@@ -7419,6 +7430,11 @@
               "numero": "S/N",
               "tipo_logradouro": "RODOVIA",
               "uf": "MT"
+            },
+            "enquadramento_tributario": {
+              "fonte": "base_mensal",
+              "irpj": "SIMPLES NACIONAL",
+              "produtor_rural_pf": false
             },
             "matriz_filial": "MATRIZ",
             "motivo_situacao_cadastral": "SEM MOTIVO",
@@ -7489,7 +7505,7 @@
           {
             "chaves": [
               {
-                "chave": "35261111222333000181550010000001231123456787",
+                "chave": "35261199999999000191550010000001231123456787",
                 "status_conhecido": "autorizada"
               }
             ],
@@ -9069,7 +9085,7 @@
         "title": "CrossStateCNDResponse",
         "examples": [
           {
-            "document": "12345678000195",
+            "document": "99999999000191",
             "document_type": "cnpj",
             "request_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             "results": [
@@ -10135,6 +10151,66 @@
         ],
         "title": "EnderecoNacIn"
       },
+      "EnquadramentoTributarioCNPJ": {
+        "properties": {
+          "irpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irpj"
+          },
+          "ano_calendario": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano Calendario"
+          },
+          "fonte": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "base_mensal",
+                  "ecf"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte"
+          },
+          "produtor_rural_pf": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Produtor Rural Pf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "irpj",
+          "ano_calendario",
+          "fonte",
+          "produtor_rural_pf"
+        ],
+        "title": "EnquadramentoTributarioCNPJ"
+      },
       "EntregaFalha": {
         "properties": {
           "id": {
@@ -10259,6 +10335,21 @@
               }
             }
           },
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "SEM_PLANO"
+            ],
+            "description": "Só no 402 de conta que nunca assinou e sem crédito: a conta não tem plano. O código do erro continua LIMITE_ATINGIDO."
+          },
+          "planos_url": {
+            "type": "string",
+            "description": "Só em conta que nunca assinou e sem crédito: página de planos do painel. A API exige plano para essa conta."
+          },
+          "homologacao_url": {
+            "type": "string",
+            "description": "Só em conta que nunca assinou e sem crédito, em rota que tem homologação: tela do painel que cria a chave de homologação, para testar sem custo."
+          },
           "retry_after": {
             "type": "integer",
             "description": "Segundos até poder tentar de novo (429)."
@@ -10362,6 +10453,21 @@
                 "type": "number"
               }
             }
+          },
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "SEM_PLANO"
+            ],
+            "description": "Só no 402 de conta que nunca assinou e sem crédito: a conta não tem plano. O código do erro continua LIMITE_ATINGIDO."
+          },
+          "planos_url": {
+            "type": "string",
+            "description": "Só em conta que nunca assinou e sem crédito: página de planos do painel. A API exige plano para essa conta."
+          },
+          "homologacao_url": {
+            "type": "string",
+            "description": "Só em conta que nunca assinou e sem crédito, em rota que tem homologação: tela do painel que cria a chave de homologação, para testar sem custo."
           },
           "retry_after": {
             "type": "integer",
@@ -12927,6 +13033,17 @@
               }
             ],
             "title": "Quantidade De Escrituracoes"
+          },
+          "cnpj_da_scp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj Da Scp"
           }
         },
         "type": "object",
@@ -14058,6 +14175,40 @@
         ],
         "title": "SimplesNacionalPeriodoAnterior"
       },
+      "SimplesNacionalRegimeRegularIbsCbs": {
+        "properties": {
+          "optou": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optou",
+            "description": "True: a empresa optou por apurar IBS e CBS pelo regime regular, fora do DAS (já valendo ou agendado). False: não optou. null: a Receita não informou."
+          },
+          "a_partir_de": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A Partir De",
+            "description": "Data de efeito da opção (DD/MM/AAAA), quando a Receita informa. Ex.: '01/01/2027' para a opção feita em 2026."
+          }
+        },
+        "type": "object",
+        "required": [
+          "optou",
+          "a_partir_de"
+        ],
+        "title": "SimplesNacionalRegimeRegularIbsCbs"
+      },
       "SimplesNacionalResponse": {
         "properties": {
           "request_id": {
@@ -14124,6 +14275,10 @@
             "title": "Eventos Futuros",
             "default": []
           },
+          "regime_regular_ibs_cbs": {
+            "$ref": "#/components/schemas/SimplesNacionalRegimeRegularIbsCbs",
+            "description": "Resposta direta sobre o regime regular de IBS/CBS. A opção feita para valer depois aparece em `eventos_futuros`, com `regime_regular_ibs` ainda 'Não optante'; este campo já junta os dois."
+          },
           "mais_info": {
             "anyOf": [
               {
@@ -14153,6 +14308,7 @@
           "enquadrado_simei",
           "regime_regular_ibs",
           "regime_regular_cbs",
+          "regime_regular_ibs_cbs",
           "cached"
         ],
         "title": "SimplesNacionalResponse"
