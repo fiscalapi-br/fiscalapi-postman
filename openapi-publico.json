@@ -3439,7 +3439,7 @@
           "NF-e XML"
         ],
         "summary": "Consultar XML de NF-e por chave, sem certificado",
-        "description": "Retorna o XML de UMA NF-e (modelo 55) a partir da chave de acesso, sem certificado digital. O XML é uma versão para leitura (`tipo_xml` = `leitura`, `assinado` = false): traz os dados da nota, mas não serve para validação de schema nem de assinatura. Para o XML assinado, use /api/consultar-nfe-xml, com certificado. Cobra o XML entregue e também a chave consultada cuja nota não foi encontrada (`nao_encontrado`). Chave inválida, `erro` e a mesma chave repetida logo depois de um `nao_encontrado` não são cobrados. Precisa de plano ou de créditos extras.",
+        "description": "Retorna o XML de UMA NF-e (modelo 55) a partir da chave de acesso, sem certificado digital. Traz os mesmos dados da nota autorizada (chave, protocolo, emitente, itens e valores). O campo `assinado` indica se o XML traz assinatura (nesta rota, `false`; `tipo_xml` = `leitura`): para validar a assinatura, use /api/consultar-nfe-xml, com certificado. Cobra o XML entregue e também a chave consultada cuja nota não foi encontrada (`nao_encontrado`). Chave inválida, `erro` e a mesma chave repetida logo depois de um `nao_encontrado` não são cobrados. Precisa de plano ou de créditos extras.",
         "operationId": "consultar_nfe_xml_sem_certificado_endpoint_api_consultar_nfe_xml_sem_certificado_post",
         "requestBody": {
           "required": true,

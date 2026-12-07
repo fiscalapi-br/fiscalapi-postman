@@ -1754,7 +1754,7 @@
           ]
         },
         {
-          "name": "Baixar XML da NF-e sem certificado (cópia para leitura)",
+          "name": "Baixar XML da NF-e sem certificado",
           "request": {
             "method": "POST",
             "header": [
@@ -1777,7 +1777,7 @@
                 "consultar-nfe-xml-sem-certificado"
               ]
             },
-            "description": "Retorna uma **cópia para leitura** do XML de **uma** NF-e (modelo 55) a partir da chave de acesso de 44 dígitos, **sem certificado digital**. Traz itens (NCM, CFOP, quantidade, valor), impostos, emitente, destinatário, transporte e pagamento. Vem sem a assinatura digital (`assinado: false`, `tipo_xml: \"leitura\"`): serve para ler, não para escriturar, e não mostra se a nota foi cancelada. Para o XML assinado (nfeProc), use **Baixar XML da NF-e por chave de acesso**, com o certificado A1.\n\n**Plano:** precisa de plano ou recarga.\n\n**Cobrança:** cobra o XML entregue e também a chave válida cuja nota não foi encontrada (`nao_encontrado`). Chave inválida, `erro` e a mesma chave repetida logo depois de um `nao_encontrado` não são cobrados.\n\nPágina: https://fiscalapi.com.br/xml-nfe-sem-certificado/ · Documentação: https://docs.fiscalapi.com.br",
+            "description": "Retorna o XML de **uma** NF-e (modelo 55) a partir da chave de acesso de 44 dígitos, **sem certificado digital**. Traz os mesmos dados da nota autorizada: chave, protocolo, emitente, destinatário, itens (NCM, CFOP, quantidade, valor), impostos, transporte e pagamento. Não mostra se a nota foi cancelada. `assinado: false` (e `tipo_xml: \"leitura\"`): não serve para validar a assinatura; para isso, use **Baixar XML da NF-e por chave de acesso**, com o certificado A1.\n\n**Plano:** precisa de plano ou recarga.\n\n**Cobrança:** cobra o XML entregue e também a chave válida cuja nota não foi encontrada (`nao_encontrado`). Chave inválida, `erro` e a mesma chave repetida logo depois de um `nao_encontrado` não são cobrados.\n\nPágina: https://fiscalapi.com.br/xml-nfe-sem-certificado/ · Documentação: https://docs.fiscalapi.com.br",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"chave\": \"{{chaveNfe}}\"\n}",
