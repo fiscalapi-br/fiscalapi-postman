@@ -1780,7 +1780,7 @@
           "Triagem IBS/CBS"
         ],
         "summary": "Triagem IBS/CBS do produtor rural por CPF",
-        "description": "Indício de que o produtor rural pessoa física é ou não contribuinte do IBS e da CBS (LC 214/2025, arts. 164 e 165), a partir do CPF: inscrições estaduais nas 27 UFs, CNPJ de produtor rural e empresas agropecuárias compatíveis no cadastro público do CNPJ, e a situação dessas empresas no Simples Nacional.\n\nDevolve o nível de 1 a 4 (`nivel_codigo`), os motivos com a base legal e a data do dado, as perguntas a fazer ao produtor (`pendencias`) e quando reverificar. Com a `declaracao` do produtor no pedido, o nível 1 traz a condição (`condicao`, `condicao_desde` e `condicao_vigente`). Sem ela, o resultado é indício: não substitui o cadastro oficial.\n\nCobra 20 créditos por triagem e mais 1 por empresa conferida no Simples Nacional (até 3). Não cobra quando nenhuma fonte respondeu. Limites por conta: 2.000 triagens por dia e 3 ao mesmo tempo. O CPF vai no corpo, nunca na URL.",
+        "description": "Indício de que o produtor rural pessoa física é ou não contribuinte do IBS e da CBS (LC 214/2025, arts. 164 e 165), a partir do CPF: inscrições estaduais nas 27 UFs, CNPJ de produtor rural e empresas agropecuárias compatíveis no cadastro público do CNPJ, e a situação dessas empresas no Simples Nacional.\n\nDevolve o nível de 1 a 4 (`nivel_codigo`), os motivos com a base legal e a data do dado, as perguntas a fazer ao produtor (`pendencias`) e quando reverificar. Com a `declaracao` do produtor no pedido, o nível 1 traz a condição (`condicao`, `condicao_desde` e `condicao_vigente`). Sem ela, o resultado é indício: não substitui o cadastro oficial.\n\nCobra 20 créditos por triagem e mais 1 por empresa conferida no Simples Nacional (até 3). Não cobra quando nenhuma fonte respondeu, nem ao refazer, uma vez em 24 h, a triagem do mesmo CPF com a declaração do produtor. Limites por conta: 2.000 triagens por dia e 3 ao mesmo tempo. O CPF vai no corpo, nunca na URL.",
         "operationId": "triagem_ibs_cbs_produtor_api_triagem_ibs_cbs_produtor_post",
         "requestBody": {
           "required": true,
@@ -10072,7 +10072,7 @@
           "situacao": {
             "type": "string",
             "title": "Situacao",
-            "description": "Situação cadastral: ativa ou baixada (só a baixada no ano entra na soma)."
+            "description": "Situação cadastral: ativa, suspensa, inapta ou baixada (a baixada só se for no ano)."
           },
           "regime_ibs_cbs": {
             "anyOf": [
