@@ -1803,6 +1803,16 @@
               }
             }
           },
+          "400": {
+            "description": "CPF inválido (DOCUMENTO_INVALIDO). Não cobra.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
           "402": {
             "description": "Saldo insuficiente para esta consulta. Assine um plano ou compre créditos extras.",
             "content": {
@@ -1824,11 +1834,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Corpo inválido: campo faltando, errado ou desconhecido (PAYLOAD_INVALIDO). Não cobra.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroProblema"
                 }
               }
             }
@@ -1849,6 +1859,16 @@
                   "$ref": "#/components/schemas/ErroLimite"
                 }
               },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "TODAS_FONTES_FALHARAM (nenhuma fonte respondeu, não cobra) ou TRIAGEM_INDISPONIVEL. Tente de novo depois do Retry-After.",
+            "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroProblema"
@@ -10052,7 +10072,7 @@
           "situacao": {
             "type": "string",
             "title": "Situacao",
-            "description": "Situação cadastral (código de 2 dígitos: 02 ativa, 03 suspensa, 04 inapta, 08 baixada)."
+            "description": "Situação cadastral: ativa ou baixada (só a baixada no ano entra na soma)."
           },
           "regime_ibs_cbs": {
             "anyOf": [
@@ -15637,6 +15657,7 @@
             "description": "Declaração do produtor. Com ela, o nível 1 confirma a condição e a data."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "cpf",
