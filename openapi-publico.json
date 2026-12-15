@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FiscalAPI",
-    "description": "API REST da FiscalAPI para consultar inscrição estadual (IE) nos 27 estados, CNPJ, certidões negativas estaduais e federais, XML de NF-e e de CT-e pela chave de acesso, NFS-e do padrão nacional pela chave de acesso, emissão de NFS-e do padrão nacional, DIFAL de saída por UF de destino, imóveis rurais (CNIR, SIGEF, CAR e registro de imóveis), Simples Nacional, status da SEFAZ e o catálogo de rejeições da NF-e.\n\nAutenticação: envie a sua chave no cabeçalho `X-API-Key`. A chave é criada no painel (app.fiscalapi.com.br); sem ela, ou com chave inválida, a resposta é 403.\n\nCobrança: as consultas usam o saldo do plano. Sem plano ou saldo, a chamada devolve 402. Para testar antes de assinar, use as 10 consultas grátis do mês no painel. Limite por minuto conforme o plano; acima dele, 429 com o cabeçalho Retry-After.\n\nDocumentação completa: https://docs.fiscalapi.com.br",
+    "description": "API REST da FiscalAPI para consultar inscrição estadual (IE) nos 27 estados, CNPJ, certidões negativas estaduais e federais, XML de NF-e e de CT-e pela chave de acesso, NFS-e do padrão nacional pela chave de acesso, emissão de NFS-e do padrão nacional, DIFAL de saída por UF de destino, triagem IBS/CBS do produtor rural, imóveis rurais (CNIR, SIGEF, CAR e registro de imóveis), Simples Nacional, status da SEFAZ e o catálogo de rejeições da NF-e.\n\nAutenticação: envie a sua chave no cabeçalho `X-API-Key`. A chave é criada no painel (app.fiscalapi.com.br); sem ela, ou com chave inválida, a resposta é 403.\n\nCobrança: as consultas usam o saldo do plano. Sem plano ou saldo, a chamada devolve 402. Para testar antes de assinar, use as 10 consultas grátis do mês no painel. Limite por minuto conforme o plano; acima dele, 429 com o cabeçalho Retry-After.\n\nDocumentação completa: https://docs.fiscalapi.com.br",
     "version": "1.0.0"
   },
   "servers": [
@@ -153,18 +153,8 @@
               }
             }
           },
-          "502": {
-            "description": "Falha ao processar a consulta na fonte oficial",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroProblema"
-                }
-              }
-            }
-          },
           "503": {
-            "description": "Fonte oficial de consulta cadastral indisponível",
+            "description": "Fonte oficial indisponível ou falha ao processar a consulta nela (header Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1532,18 +1522,8 @@
               }
             }
           },
-          "502": {
-            "description": "Fonte oficial indisponível",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroProblema"
-                }
-              }
-            }
-          },
           "503": {
-            "description": "Consulta temporariamente indisponível (header Retry-After)",
+            "description": "Fonte oficial indisponível ou consulta temporariamente indisponível (header Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1784,6 +1764,91 @@
           "500": {
             "description": "Erro interno do servidor",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/triagem-ibs-cbs-produtor": {
+      "post": {
+        "tags": [
+          "Triagem IBS/CBS"
+        ],
+        "summary": "Triagem IBS/CBS do produtor rural por CPF",
+        "description": "Indício de que o produtor rural pessoa física é ou não contribuinte do IBS e da CBS (LC 214/2025, arts. 164 e 165), a partir do CPF: inscrições estaduais nas 27 UFs, CNPJ de produtor rural e empresas agropecuárias compatíveis no cadastro público do CNPJ, e a situação dessas empresas no Simples Nacional.\n\nDevolve o nível de 1 a 4 (`nivel_codigo`), os motivos com a base legal e a data do dado, as perguntas a fazer ao produtor (`pendencias`) e quando reverificar. Com a `declaracao` do produtor no pedido, o nível 1 traz a condição (`condicao`, `condicao_desde` e `condicao_vigente`). Sem ela, o resultado é indício: não substitui o cadastro oficial.\n\nCobra 20 créditos por triagem e mais 1 por empresa conferida no Simples Nacional (até 3). Não cobra quando nenhuma fonte respondeu. Limites por conta: 2.000 triagens por dia e 3 ao mesmo tempo. O CPF vai no corpo, nunca na URL.",
+        "operationId": "triagem_ibs_cbs_produtor_api_triagem_ibs_cbs_produtor_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriagemPedido"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriagemResposta"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Saldo insuficiente para esta consulta. Assine um plano ou compre créditos extras.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave ausente, inválida ou revogada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por minuto excedido. Veja o cabeçalho Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroLimite"
+                }
+              },
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroProblema"
@@ -3652,18 +3717,8 @@
               }
             }
           },
-          "502": {
-            "description": "Fonte oficial indisponível",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroProblema"
-                }
-              }
-            }
-          },
           "503": {
-            "description": "Consulta temporariamente indisponível (header Retry-After)",
+            "description": "Fonte oficial indisponível ou consulta temporariamente indisponível (header Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4117,6 +4172,82 @@
         }
       }
     },
+    "/api/nfse/municipios/{cod_ibge}": {
+      "get": {
+        "tags": [
+          "Emissão de NFS-e"
+        ],
+        "summary": "Consultar município",
+        "description": "Nome, UF e se o município usa o emissor nacional de NFS-e (`padrao_nacional`). `null` quando não foi possível confirmar agora: tente de novo em alguns minutos. Código fora da tabela do IBGE: 404 `NFSE_MUNICIPIO_NAO_ENCONTRADO`. Aceita a chave de homologação e não cobra.",
+        "operationId": "obter_municipio_api_nfse_municipios__cod_ibge__get",
+        "parameters": [
+          {
+            "name": "cod_ibge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cod Ibge"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MunicipioOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave ausente, inválida ou revogada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por minuto excedido. Veja o cabeçalho Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroLimite"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/nfse/notas": {
       "post": {
         "tags": [
@@ -4269,6 +4400,25 @@
               ],
               "title": "Ambiente"
             }
+          },
+          {
+            "name": "empresa_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Só as notas desta empresa emissora. Empresa de outra conta: lista vazia.",
+              "title": "Empresa Id"
+            },
+            "description": "Só as notas desta empresa emissora. Empresa de outra conta: lista vazia."
           },
           {
             "name": "referencia",
@@ -8043,6 +8193,38 @@
           }
         ]
       },
+      "CertificadoDaEmpresaOut": {
+        "properties": {
+          "raiz": {
+            "type": "string",
+            "title": "Raiz",
+            "description": "Raiz do CNPJ (8 dígitos) do certificado A1 que assina as notas da empresa."
+          },
+          "valido_ate": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valido Ate",
+            "description": "Fim da validade do certificado."
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "valido",
+              "vencendo",
+              "vencido"
+            ],
+            "title": "Estado",
+            "description": "valido, vencendo (vence em até 30 dias) ou vencido."
+          }
+        },
+        "type": "object",
+        "required": [
+          "raiz",
+          "valido_ate",
+          "estado"
+        ],
+        "title": "CertificadoDaEmpresaOut"
+      },
       "CertificadoOut": {
         "properties": {
           "id": {
@@ -9271,6 +9453,153 @@
         ],
         "title": "CteXmlResponse"
       },
+      "DeclaracaoIn": {
+        "properties": {
+          "modelo_versao": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Modelo Versao",
+            "description": "Versão do modelo de declaração que o produtor assinou (texto livre)."
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data",
+            "description": "Data em que o produtor assinou a declaração. Não pode estar no futuro."
+          },
+          "ano": {
+            "type": "integer",
+            "minimum": 2026.0,
+            "title": "Ano",
+            "description": "Ano-calendário declarado. A declaração vale até 31/12 desse ano."
+          },
+          "optou": {
+            "type": "boolean",
+            "title": "Optou",
+            "description": "Pediu a opção pelo regime regular do IBS e da CBS (LC 214/2025, art. 165)."
+          },
+          "data_pedido_opcao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Pedido Opcao",
+            "description": "Data do pedido de opção. A opção vale do 1º dia do mês seguinte."
+          },
+          "receita_2024_acima_do_limite": {
+            "type": "boolean",
+            "title": "Receita 2024 Acima Do Limite",
+            "description": "A receita de 2024 foi igual ou maior que R$ 3,6 milhões (contribuinte desde 01/01/2026)."
+          },
+          "acumulado_ano": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Acumulado Ano",
+            "description": "Receita do ano até a data, em reais: todas as inscrições estaduais e as empresas agropecuárias de que é sócio, sem integração, bens usados na produção e terra nua."
+          },
+          "inicio_atividade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio Atividade",
+            "description": "Início da atividade, se no ano: o limite fica proporcional aos meses."
+          },
+          "integracao": {
+            "type": "boolean",
+            "title": "Integracao",
+            "description": "Tem contrato de integração com agroindústria."
+          },
+          "cnpjs_declarados": {
+            "items": {
+              "type": "string",
+              "maxLength": 18
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Cnpjs Declarados",
+            "description": "CNPJs (ou raízes de 8 dígitos) das empresas agropecuárias somadas na receita."
+          },
+          "tem_cnpj_pf": {
+            "type": "boolean",
+            "title": "Tem Cnpj Pf",
+            "description": "Tem CNPJ de produtor rural pessoa física."
+          },
+          "mes_do_excesso": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mes Do Excesso",
+            "description": "1º dia do mês em que a receita do ano passou de 120% do limite."
+          },
+          "acumulado_ano_anterior": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acumulado Ano Anterior",
+            "description": "Receita do ano anterior. Exigida a partir de 2027."
+          },
+          "mes_do_excesso_anterior": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mes Do Excesso Anterior",
+            "description": "1º dia do mês em que a receita do ano anterior passou de 120% do limite."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelo_versao",
+          "data",
+          "ano",
+          "optou",
+          "receita_2024_acima_do_limite",
+          "acumulado_ano",
+          "integracao",
+          "tem_cnpj_pf"
+        ],
+        "title": "DeclaracaoIn"
+      },
       "DemonstrativoCar": {
         "properties": {
           "codigo": {
@@ -9708,6 +10037,66 @@
         ],
         "title": "DifalSaidaResponse"
       },
+      "EmpresaCompativel": {
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "title": "Cnpj",
+            "description": "CNPJ da empresa agropecuária compatível com o produtor."
+          },
+          "razao_social": {
+            "type": "string",
+            "title": "Razao Social",
+            "description": "Razão social."
+          },
+          "situacao": {
+            "type": "string",
+            "title": "Situacao",
+            "description": "Situação cadastral (código de 2 dígitos: 02 ativa, 03 suspensa, 04 inapta, 08 baixada)."
+          },
+          "regime_ibs_cbs": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regular",
+                  "regular_futuro",
+                  "simples_das",
+                  "nao_consultado",
+                  "fora_do_simples"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regime Ibs Cbs",
+            "description": "Regime da empresa no IBS e na CBS, quando conferido."
+          },
+          "regime_ibs_cbs_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regime Ibs Cbs Desde",
+            "description": "Desde quando vale esse regime."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cnpj",
+          "razao_social",
+          "situacao",
+          "regime_ibs_cbs",
+          "regime_ibs_cbs_desde"
+        ],
+        "title": "EmpresaCompativel"
+      },
       "EmpresaIn": {
         "properties": {
           "cnpj": {
@@ -9841,7 +10230,19 @@
                 "type": "null"
               }
             ],
-            "title": "Certificado Id"
+            "title": "Certificado Id",
+            "description": "Reservado para emissão por procuração; hoje sempre null. A nota é assinada pelo certificado da raiz do CNPJ, descrito em certificado."
+          },
+          "certificado": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CertificadoDaEmpresaOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Certificado A1 da raiz do CNPJ guardado na conta; null quando a conta não tem."
           },
           "serie": {
             "type": "string",
@@ -10210,6 +10611,73 @@
           "produtor_rural_pf"
         ],
         "title": "EnquadramentoTributarioCNPJ"
+      },
+      "EnquadramentoTributarioSimples": {
+        "properties": {
+          "irpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irpj"
+          },
+          "ano_calendario": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano Calendario"
+          },
+          "fonte": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "consulta_ao_vivo",
+                  "base_mensal",
+                  "ecf"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte"
+          },
+          "ibs_cbs": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "MEI",
+                  "SIMPLES_SEM_OPCAO",
+                  "SIMPLES_REGIME_REGULAR",
+                  "FORA_DO_SIMPLES"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ibs Cbs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "irpj",
+          "ano_calendario",
+          "fonte",
+          "ibs_cbs"
+        ],
+        "title": "EnquadramentoTributarioSimples"
       },
       "EntregaFalha": {
         "properties": {
@@ -11047,6 +11515,50 @@
         ],
         "title": "ImovelOnr"
       },
+      "InscricaoTriagem": {
+        "properties": {
+          "uf": {
+            "type": "string",
+            "title": "Uf",
+            "description": "UF da inscrição."
+          },
+          "inscricao_estadual": {
+            "type": "string",
+            "title": "Inscricao Estadual",
+            "description": "Número da inscrição estadual de produtor rural."
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ativa",
+              "inativa"
+            ],
+            "title": "Situacao",
+            "description": "Situação da inscrição."
+          },
+          "inicio_atividade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio Atividade",
+            "description": "Início da atividade na inscrição."
+          }
+        },
+        "type": "object",
+        "required": [
+          "uf",
+          "inscricao_estadual",
+          "situacao",
+          "inicio_atividade"
+        ],
+        "title": "InscricaoTriagem"
+      },
       "IssIn": {
         "properties": {
           "tributacao": {
@@ -11332,6 +11844,94 @@
         },
         "type": "object",
         "title": "MatriculasCarConsultaResponse"
+      },
+      "MotivoTriagem": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "description": "Código estável do motivo."
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto",
+            "description": "O que foi visto, em português."
+          },
+          "base_legal": {
+            "type": "string",
+            "title": "Base Legal",
+            "description": "Dispositivo legal do motivo."
+          },
+          "forca": {
+            "type": "string",
+            "enum": [
+              "forte",
+              "moderado",
+              "fraco",
+              "nenhum"
+            ],
+            "title": "Forca",
+            "description": "Peso do motivo no resultado."
+          },
+          "data_referencia": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Referencia",
+            "description": "Data do dado em que o motivo se apoia."
+          },
+          "consultado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Consultado Em",
+            "description": "Quando o dado foi consultado."
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "texto",
+          "base_legal",
+          "forca",
+          "data_referencia",
+          "consultado_em"
+        ],
+        "title": "MotivoTriagem"
+      },
+      "MunicipioOut": {
+        "properties": {
+          "cod_ibge": {
+            "type": "string",
+            "title": "Cod Ibge"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "uf": {
+            "type": "string",
+            "title": "Uf"
+          },
+          "padrao_nacional": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Padrao Nacional",
+            "description": "Convênio com o padrão nacional; null = consulta falhou."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cod_ibge",
+          "nome",
+          "uf",
+          "padrao_nacional"
+        ],
+        "title": "MunicipioOut"
       },
       "NfeXmlRequest": {
         "properties": {
@@ -11851,6 +12451,18 @@
             ],
             "title": "Ambiente Gerador"
           },
+          "valor_liquido": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Liquido",
+            "description": "Valor líquido da NFS-e, como informado na nota (vLiq). null quando a consulta não traz o valor"
+          },
           "cached": {
             "type": "boolean",
             "title": "Cached",
@@ -12153,6 +12765,18 @@
               }
             ],
             "title": "Desconto Incondicionado"
+          },
+          "desconto_condicionado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto Condicionado",
+            "description": "Desconto condicionado (null em notas sem o campo na consulta)"
           },
           "deducoes": {
             "anyOf": [
@@ -12514,6 +13138,18 @@
             "format": "uuid",
             "title": "Empresa Id"
           },
+          "empresa_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empresa Cnpj",
+            "description": "CNPJ da empresa emissora (prestador) desta nota. Nunca dado do tomador."
+          },
           "dps_id": {
             "type": "string",
             "title": "Dps Id"
@@ -12542,7 +13178,26 @@
                 "type": "null"
               }
             ],
-            "title": "Erros"
+            "title": "Erros",
+            "description": "Motivos da rejeição (ou da recusa do cancelamento). Cada item traz codigo, descricao e como_corrigir (o que fazer)."
+          },
+          "causa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fiscalapi",
+                  "cliente",
+                  "sefin",
+                  "em_analise"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Causa",
+            "description": "De quem é a correção, só em nota rejeitada: fiscalapi (falha nossa, nada cobrado), cliente (dado da nota, da empresa ou do certificado), sefin (padrão nacional indisponível) ou em_analise."
           },
           "avisos": {
             "items": {
@@ -12779,6 +13434,160 @@
         },
         "type": "object",
         "title": "OnrImoveisResponse"
+      },
+      "PendenciaTriagem": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "description": "Código estável da pendência."
+          },
+          "perguntas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Perguntas",
+            "description": "Perguntas a fazer ao produtor para fechar a triagem."
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "perguntas"
+        ],
+        "title": "PendenciaTriagem"
+      },
+      "PisCofinsIn": {
+        "properties": {
+          "cst": {
+            "type": "string",
+            "enum": [
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "49",
+              "50",
+              "51",
+              "52",
+              "53",
+              "54",
+              "55",
+              "56",
+              "60",
+              "61",
+              "62",
+              "63",
+              "64",
+              "65",
+              "66",
+              "67",
+              "70",
+              "71",
+              "72",
+              "73",
+              "74",
+              "75",
+              "98",
+              "99"
+            ],
+            "title": "Cst",
+            "description": "CST do PIS/COFINS do prestador (tabela do leiaute, 00 a 99)."
+          },
+          "base_calculo": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Calculo",
+            "description": "Base de cálculo do PIS/COFINS próprio, em R$ (até o valor do serviço)."
+          },
+          "aliquota_pis": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliquota Pis",
+            "description": "Alíquota do PIS próprio, em %."
+          },
+          "aliquota_cofins": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliquota Cofins",
+            "description": "Alíquota da COFINS própria, em %."
+          },
+          "valor_pis": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Pis",
+            "description": "PIS devido pelo prestador (não o retido), em R$. Com alíquota e base, se omitido é calculado."
+          },
+          "valor_cofins": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Cofins",
+            "description": "COFINS devida pelo prestador (não a retida), em R$. Com alíquota e base, se omitida é calculada."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cst"
+        ],
+        "title": "PisCofinsIn"
       },
       "ReciboCarConsultaResponse": {
         "properties": {
@@ -13342,6 +14151,104 @@
         ],
         "title": "ResultadoDaChave"
       },
+      "RetencoesFederaisIn": {
+        "properties": {
+          "irrf": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrf",
+            "description": "IRRF retido pelo tomador, em R$."
+          },
+          "contribuicao_previdenciaria": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contribuicao Previdenciaria",
+            "description": "Contribuição previdenciária (INSS) retida pelo tomador, em R$."
+          },
+          "pis": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pis",
+            "description": "PIS retido pelo tomador, em R$."
+          },
+          "cofins": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cofins",
+            "description": "COFINS retida pelo tomador, em R$."
+          },
+          "csll": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Csll",
+            "description": "CSLL retida pelo tomador, em R$."
+          },
+          "pis_cofins": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PisCofinsIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PIS/COFINS próprio do prestador. Obrigatório (ao menos o cst) quando há pis, cofins ou csll retidos."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RetencoesFederaisIn"
+      },
       "SaldoResponse": {
         "properties": {
           "consultas_restantes": {
@@ -13412,6 +14319,18 @@
           "codigo_tributacao_nacional": {
             "type": "string",
             "title": "Codigo Tributacao Nacional"
+          },
+          "codigo_tributacao_municipal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Tributacao Municipal"
           },
           "codigo_nbs": {
             "anyOf": [
@@ -14279,6 +15198,17 @@
             "$ref": "#/components/schemas/SimplesNacionalRegimeRegularIbsCbs",
             "description": "Resposta direta sobre o regime regular de IBS/CBS. A opção feita para valer depois aparece em `eventos_futuros`, com `regime_regular_ibs` ainda 'Não optante'; este campo já junta os dois."
           },
+          "enquadramento_tributario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnquadramentoTributarioSimples"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Regime tributário da empresa numa resposta só. `irpj`: SIMPLES NACIONAL ou MEI (consulta ao vivo; `fonte` base_mensal quando a resposta veio da base mensal) ou, fora do Simples, a forma de tributação da última declaração anual (ECF), com o ano em `ano_calendario`. `ibs_cbs`: situação no IBS/CBS (MEI, Simples com ou sem opção pelo regime regular, ou fora do Simples). `irpj` volta null quando a Receita não tem declaração recente, quando a empresa saiu do Simples depois dela ou quando os períodos anteriores do Simples não vieram."
+          },
           "mais_info": {
             "anyOf": [
               {
@@ -14293,6 +15223,12 @@
             "type": "boolean",
             "title": "Cached",
             "description": "True quando a resposta veio do cache (TTL configurável)"
+          },
+          "base_mensal": {
+            "type": "boolean",
+            "title": "Base Mensal",
+            "description": "True quando a consulta ao vivo da Receita estava fora e a situação veio da base mensal da Receita Federal: traz Simples e SIMEI com as datas, mas não o regime regular de IBS/CBS (\"Não informado\"/null) nem o histórico.",
+            "default": false
           }
         },
         "type": "object",
@@ -14657,6 +15593,210 @@
         ],
         "title": "TomadorIn"
       },
+      "TriagemPedido": {
+        "properties": {
+          "cpf": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Cpf",
+            "description": "CPF do produtor, com ou sem pontuação."
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome",
+            "description": "Nome do produtor. Opcional: só confirma o nome da inscrição estadual."
+          },
+          "finalidade": {
+            "type": "string",
+            "enum": [
+              "compra_de_produtor",
+              "venda_de_insumo",
+              "cadastro"
+            ],
+            "title": "Finalidade",
+            "description": "Para que a triagem é feita."
+          },
+          "declaracao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeclaracaoIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Declaração do produtor. Com ela, o nível 1 confirma a condição e a data."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cpf",
+          "finalidade"
+        ],
+        "title": "TriagemPedido"
+      },
+      "TriagemResposta": {
+        "properties": {
+          "nivel": {
+            "type": "integer",
+            "title": "Nivel",
+            "description": "1 confirmado pelo produtor (com declaração), 2 indícios de contribuinte, 3 indícios de não contribuinte, 4 sem indícios suficientes."
+          },
+          "nivel_codigo": {
+            "type": "string",
+            "title": "Nivel Codigo",
+            "description": "confirmado_pelo_produtor, indicios_de_contribuinte, indicios_de_nao_contribuinte ou sem_indicios_suficientes."
+          },
+          "condicao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "contribuinte",
+                  "nao_contribuinte",
+                  "nao_contribuinte_nas_operacoes_de_integracao"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao",
+            "description": "Condição apurada no nível 1; pode começar no futuro."
+          },
+          "condicao_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao Desde",
+            "description": "Data de efeito da condição apurada."
+          },
+          "condicao_vigente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "contribuinte",
+                  "nao_contribuinte",
+                  "nao_contribuinte_nas_operacoes_de_integracao"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao Vigente",
+            "description": "Condição no dia da triagem (nível 1). Null quando não dá para saber."
+          },
+          "forca": {
+            "type": "string",
+            "enum": [
+              "forte",
+              "moderado",
+              "fraco",
+              "nenhum"
+            ],
+            "title": "Forca",
+            "description": "Força do conjunto de indícios."
+          },
+          "motivos": {
+            "items": {
+              "$ref": "#/components/schemas/MotivoTriagem"
+            },
+            "type": "array",
+            "title": "Motivos",
+            "description": "Motivos do resultado, cada um com base legal e data."
+          },
+          "pendencias": {
+            "items": {
+              "$ref": "#/components/schemas/PendenciaTriagem"
+            },
+            "type": "array",
+            "title": "Pendencias",
+            "description": "O que perguntar ao produtor."
+          },
+          "reverificar_em": {
+            "type": "string",
+            "format": "date",
+            "title": "Reverificar Em",
+            "description": "Quando vale fazer a triagem de novo."
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "description": "Ressalva que acompanha todo resultado."
+          },
+          "evidencia_id": {
+            "type": "string",
+            "title": "Evidencia Id",
+            "description": "Identificador do conjunto de evidências, para guardar com a decisão."
+          },
+          "consultado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Consultado Em",
+            "description": "Data e hora da triagem."
+          },
+          "inscricoes": {
+            "items": {
+              "$ref": "#/components/schemas/InscricaoTriagem"
+            },
+            "type": "array",
+            "title": "Inscricoes",
+            "description": "Inscrições estaduais de produtor rural achadas."
+          },
+          "empresas_compativeis": {
+            "items": {
+              "$ref": "#/components/schemas/EmpresaCompativel"
+            },
+            "type": "array",
+            "title": "Empresas Compativeis",
+            "description": "Empresas agropecuárias compatíveis com o produtor, as que entram na soma da receita."
+          },
+          "cnpj_produtor_pf_compativel": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cnpj Produtor Pf Compativel",
+            "description": "CNPJs de produtor rural pessoa física compatíveis."
+          }
+        },
+        "type": "object",
+        "required": [
+          "nivel",
+          "nivel_codigo",
+          "condicao",
+          "condicao_desde",
+          "condicao_vigente",
+          "forca",
+          "motivos",
+          "pendencias",
+          "reverificar_em",
+          "aviso",
+          "evidencia_id",
+          "consultado_em",
+          "inscricoes",
+          "empresas_compativeis",
+          "cnpj_produtor_pf_compativel"
+        ],
+        "title": "TriagemResposta"
+      },
       "TributosAproximadosIn": {
         "properties": {
           "federal": {
@@ -14983,6 +16123,17 @@
                 "type": "null"
               }
             ]
+          },
+          "retencoes_federais": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetencoesFederaisIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tributos federais retidos pelo tomador (IRRF, INSS, PIS, COFINS, CSLL). A classificação é do contribuinte. Não vale para MEI."
           }
         },
         "additionalProperties": false,
@@ -15248,6 +16399,10 @@
     {
       "name": "DIFAL",
       "description": "DIFAL de saída (EC 87/2015) por UF de destino: notas com DIFAL destacado, situação da guia e valor em aberto, com o certificado digital do emitente."
+    },
+    {
+      "name": "Triagem IBS/CBS",
+      "description": "Indício, a partir do CPF, de que o produtor rural é ou não contribuinte do IBS e da CBS, com motivos datados e as perguntas a fazer ao produtor."
     },
     {
       "name": "Saldo",
