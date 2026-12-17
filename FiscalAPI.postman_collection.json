@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a502c70e-5ed7-54dd-9642-eda948b8f723",
     "name": "FiscalAPI",
-    "description": "API REST de consultas fiscais e cadastrais do Brasil, com foco no agronegócio: inscrição estadual nas 27 UFs, CNPJ, certidões estaduais e federais, XML de NF-e e de CT-e por chave, Monitor de NF-e por chave com aviso por webhook, emissão de NFS-e Nacional (com o certificado A1 da empresa), DIFAL de saída por UF de destino, imóveis rurais (SIGEF e CNIR) e perfil consolidado do produtor rural. Respostas em JSON.\n\n**Autenticação:** envie sua chave no header `X-API-Key` (formato `fapi_...`). Crie a conta e copie a chave em https://app.fiscalapi.com.br. Nunca exponha a chave no front-end.\n\n**Cobrança:** cada consulta com dado consome créditos do plano (1 na maioria; 3 no CNPJ ao vivo; NF-e conforme o plano). Erros não são cobrados. Erros da origem do dado vêm com HTTP 200 em `source_status` (também não cobrados).\n\n**Plano ou recarga:** pela API, toda consulta pede plano (a partir de R$ 50 por mês) ou saldo de recarga. As 10 consultas grátis do mês são só no painel (https://app.fiscalapi.com.br): teste lá antes de assinar. Sem plano nem saldo, o 402 é `LIMITE_ATINGIDO`.\n\n**Limites:** franquia mensal por conta e limite de requisições por minuto conforme o plano (Starter 20, Pro 60, Enterprise 120; conta sem plano, 5). Ao exceder: HTTP 402 `LIMITE_ATINGIDO` (saldo) ou HTTP 429 `RATE_LIMIT_EXCEEDED` (com `Retry-After`).\n\n**Erros:** formato RFC 7807 (`application/problem+json`) com `title` = código do erro e `request_id` para o suporte.\n\nDocumentação completa: https://docs.fiscalapi.com.br\n\n## Como usar\n1. Em **Variables** da coleção, cole sua chave em `apiKey` (fica só no seu Postman).\n2. Abra uma pasta, escolha a requisição e clique em **Send**.\n3. Veja respostas de exemplo em **Examples** de cada requisição.\n\nOs exemplos usam documentos fictícios (CNPJ 12.345.678/0001-95). Troque pelo documento que você quer consultar.",
+    "description": "API REST de consultas fiscais e cadastrais do Brasil, com foco no agronegócio: inscrição estadual nas 27 UFs, CNPJ, certidões estaduais e federais, XML de NF-e e de CT-e por chave, Monitor de NF-e por chave com aviso por webhook, emissão de NFS-e Nacional (com o certificado A1 da empresa), DIFAL de saída por UF de destino, imóveis rurais (SIGEF e CNIR), perfil consolidado do produtor rural e triagem IBS/CBS do produtor rural. Respostas em JSON.\n\n**Autenticação:** envie sua chave no header `X-API-Key` (formato `fapi_...`). Crie a conta e copie a chave em https://app.fiscalapi.com.br. Nunca exponha a chave no front-end.\n\n**Cobrança:** cada consulta com dado consome créditos do plano (1 na maioria; 3 no CNPJ ao vivo; 20 na triagem IBS/CBS do produtor; NF-e conforme o plano). Erros não são cobrados. Erros da origem do dado vêm com HTTP 200 em `source_status` (também não cobrados).\n\n**Plano ou recarga:** pela API, toda consulta pede plano (a partir de R$ 50 por mês) ou saldo de recarga. As 10 consultas grátis do mês são só no painel (https://app.fiscalapi.com.br): teste lá antes de assinar. Sem plano nem saldo, o 402 é `LIMITE_ATINGIDO`.\n\n**Limites:** franquia mensal por conta e limite de requisições por minuto conforme o plano (Starter 20, Pro 60, Enterprise 120; conta sem plano, 5). Ao exceder: HTTP 402 `LIMITE_ATINGIDO` (saldo) ou HTTP 429 `RATE_LIMIT_EXCEEDED` (com `Retry-After`).\n\n**Erros:** formato RFC 7807 (`application/problem+json`) com `title` = código do erro e `request_id` para o suporte.\n\nDocumentação completa: https://docs.fiscalapi.com.br\n\n## Como usar\n1. Em **Variables** da coleção, cole sua chave em `apiKey` (fica só no seu Postman).\n2. Abra uma pasta, escolha a requisição e clique em **Send**.\n3. Veja respostas de exemplo em **Examples** de cada requisição.\n\nOs exemplos usam documentos fictícios (CNPJ 12.345.678/0001-95). Troque pelo documento que você quer consultar.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -5610,6 +5610,284 @@
               ],
               "cookie": [],
               "body": "{\n  \"type\": \"urn:fiscalapi:error:parametro_ausente\",\n  \"title\": \"PARAMETRO_AUSENTE\",\n  \"status\": 400,\n  \"detail\": \"Informe cpf ou cnpj\",\n  \"instance\": \"https://api.fiscalapi.com.br/api/perfil-produtor\",\n  \"request_id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"timestamp\": \"2026-10-20T13:00:00+00:00\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Triagem IBS/CBS",
+      "description": "Triagem IBS/CBS do produtor rural pelo CPF: nível de indício de 1 a 4, com motivos datados e as perguntas a fazer ao produtor.",
+      "item": [
+        {
+          "name": "Triagem IBS/CBS do produtor rural por CPF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/triagem-ibs-cbs-produtor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "triagem-ibs-cbs-produtor"
+              ]
+            },
+            "description": "Indício de que o produtor rural pessoa física é ou não contribuinte do IBS e da CBS (LC 214/2025, arts. 164 e 165), a partir do CPF: **nível de 1 a 4**, motivos com base legal e data do dado, perguntas a fazer ao produtor (`pendencias`) e quando reverificar (`reverificar_em`). O CPF vai no corpo, nunca na URL.\n\n**Corpo:** `cpf` e `finalidade` (`compra_de_produtor`, `venda_de_insumo` ou `cadastro`) obrigatórios; `nome` (só confirma o nome da inscrição estadual) e `declaracao` opcionais. Com a declaração do produtor, o nível 1 traz `condicao`, `condicao_desde` e `condicao_vigente`. Campo desconhecido na declaração é recusado (`422`).\n\nNíveis: 1 `confirmado_pelo_produtor`, 2 `indicios_de_contribuinte`, 3 `indicios_de_nao_contribuinte`, 4 `sem_indicios_suficientes`. As empresas em `empresas_compativeis` são compatíveis com o produtor, não um vínculo confirmado.\n\n**Triagem com evidência datada. Não substitui o cadastro oficial.**\n\n**Cobrança:** 20 créditos por triagem, mais 1 por empresa conferida no Simples Nacional (até 3). O saldo precisa cobrir 23 antes de começar. Não cobra erro HTTP. Fora das consultas grátis do mês e sem homologação (chave `fapi_test_` recebe `403`).\n\n**Limites por conta:** 2.000 triagens por dia (`429 LIMITE_DIARIO_TRIAGEM`) e 3 ao mesmo tempo (`429 TRIAGENS_SIMULTANEAS`). Pode levar até 90 s.\n\nDocumentação: https://docs.fiscalapi.com.br/docs/triagem-ibs-cbs/produtor-rural",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cpf\": \"529.982.247-25\",\n  \"finalidade\": \"compra_de_produtor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Nível 3, sem declaração",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/triagem-ibs-cbs-produtor",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "triagem-ibs-cbs-produtor"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cpf\": \"529.982.247-25\",\n  \"finalidade\": \"compra_de_produtor\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"nivel\": 3,\n  \"nivel_codigo\": \"indicios_de_nao_contribuinte\",\n  \"condicao\": null,\n  \"condicao_desde\": null,\n  \"condicao_vigente\": null,\n  \"forca\": \"fraco\",\n  \"motivos\": [\n    {\n      \"codigo\": \"atividade_rural_constatada\",\n      \"texto\": \"Inscrição estadual de produtor rural ativa: MT 13.123.456-0 (início 15/03/2012).\",\n      \"base_legal\": \"Dec. 12.955 art. 238\",\n      \"forca\": \"nenhum\",\n      \"data_referencia\": \"2026-12-22\",\n      \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\"\n    },\n    {\n      \"codigo\": \"sem_cnpj_produtor_pf\",\n      \"texto\": \"Nenhum CNPJ de produtor pessoa física compatível na base do CNPJ de 2026-12.\",\n      \"base_legal\": \"Ato Conjunto RFB/CGIBS 8/2026; Dec. 12.955 art. 105 § 4º-A\",\n      \"forca\": \"fraco\",\n      \"data_referencia\": \"2026-12-14\",\n      \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\"\n    }\n  ],\n  \"pendencias\": [\n    {\n      \"codigo\": \"declaracao_do_produtor\",\n      \"perguntas\": [\n        \"Optou pelo regime regular do IBS/CBS? Em que data fez o pedido?\",\n        \"A receita de vendas rurais de 2024 foi igual ou maior que R$ 3.600.000,00?\",\n        \"Qual o total de vendas rurais de 2026 até agora? Se passou de 120% do limite, em que mês?\",\n        \"É sócio de empresa agropecuária? Quais, e com que receita no ano? Os totais somam todas as inscrições estaduais e a receita dessas empresas, sem contratos de integração, venda de bens usados na produção e de terra nua.\",\n        \"Tem contrato de integração vertical?\"\n      ]\n    }\n  ],\n  \"reverificar_em\": \"2027-01-01\",\n  \"aviso\": \"Triagem com evidência datada. Não substitui o cadastro oficial.\",\n  \"evidencia_id\": \"8ead16060e0bac65694b162fec4cb53d7184297d88f689e34e1f6a59a46baf31\",\n  \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\",\n  \"inscricoes\": [\n    {\n      \"uf\": \"MT\",\n      \"inscricao_estadual\": \"13.123.456-0\",\n      \"situacao\": \"ativa\",\n      \"inicio_atividade\": \"2012-03-15\"\n    }\n  ],\n  \"empresas_compativeis\": [],\n  \"cnpj_produtor_pf_compativel\": []\n}"
+            },
+            {
+              "name": "200 - Nível 1, com a declaração do produtor",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/triagem-ibs-cbs-produtor",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "triagem-ibs-cbs-produtor"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cpf\": \"529.982.247-25\",\n  \"finalidade\": \"compra_de_produtor\",\n  \"declaracao\": {\n    \"modelo_versao\": \"2026.1\",\n    \"data\": \"2026-12-18\",\n    \"ano\": 2026,\n    \"optou\": false,\n    \"receita_2024_acima_do_limite\": false,\n    \"acumulado_ano\": 3900000.00,\n    \"integracao\": false,\n    \"cnpjs_declarados\": [],\n    \"tem_cnpj_pf\": false\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"nivel\": 1,\n  \"nivel_codigo\": \"confirmado_pelo_produtor\",\n  \"condicao\": \"contribuinte\",\n  \"condicao_desde\": \"2027-01-01\",\n  \"condicao_vigente\": \"nao_contribuinte\",\n  \"forca\": \"forte\",\n  \"motivos\": [\n    {\n      \"codigo\": \"atividade_rural_constatada\",\n      \"texto\": \"Inscrição estadual de produtor rural ativa: MT 13.123.456-0 (início 15/03/2012).\",\n      \"base_legal\": \"Dec. 12.955 art. 238\",\n      \"forca\": \"nenhum\",\n      \"data_referencia\": \"2026-12-22\",\n      \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\"\n    },\n    {\n      \"codigo\": \"sem_cnpj_produtor_pf\",\n      \"texto\": \"Nenhum CNPJ de produtor pessoa física compatível na base do CNPJ de 2026-12.\",\n      \"base_legal\": \"Ato Conjunto RFB/CGIBS 8/2026; Dec. 12.955 art. 105 § 4º-A\",\n      \"forca\": \"fraco\",\n      \"data_referencia\": \"2026-12-14\",\n      \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\"\n    },\n    {\n      \"codigo\": \"excesso_ate_20_pct\",\n      \"texto\": \"Total declarado de 2026 entre o limite de R$ 3.600.000,00 e 120% dele: não contribuinte até 31/12/2026, contribuinte desde 01/01/2027.\",\n      \"base_legal\": \"LC 214 art. 164 § 3º; Dec. 12.955 art. 239 § 8º, II\",\n      \"forca\": \"forte\",\n      \"data_referencia\": \"2026-12-18\",\n      \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\"\n    },\n    {\n      \"codigo\": \"acumulado_acima_de_80_pct\",\n      \"texto\": \"Total declarado de 2026 acima de 80% do limite: reverificação mensal.\",\n      \"base_legal\": \"Validade da declaração (inferência)\",\n      \"forca\": \"nenhum\",\n      \"data_referencia\": \"2026-12-18\",\n      \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\"\n    }\n  ],\n  \"pendencias\": [],\n  \"reverificar_em\": \"2026-12-31\",\n  \"aviso\": \"Triagem com evidência datada. Não substitui o cadastro oficial.\",\n  \"evidencia_id\": \"f7163bd563f8a49b50c1aa2f17b42008759b4cb6cc23e4cb94ec904b6b230397\",\n  \"consultado_em\": \"2026-12-22T10:15:32.418532-03:00\",\n  \"inscricoes\": [\n    {\n      \"uf\": \"MT\",\n      \"inscricao_estadual\": \"13.123.456-0\",\n      \"situacao\": \"ativa\",\n      \"inicio_atividade\": \"2012-03-15\"\n    }\n  ],\n  \"empresas_compativeis\": [],\n  \"cnpj_produtor_pf_compativel\": []\n}"
+            },
+            {
+              "name": "400 - DOCUMENTO_INVALIDO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/triagem-ibs-cbs-produtor",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "triagem-ibs-cbs-produtor"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cpf\": \"529.982.247-00\",\n  \"finalidade\": \"compra_de_produtor\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"urn:fiscalapi:error:documento_invalido\",\n  \"title\": \"DOCUMENTO_INVALIDO\",\n  \"status\": 400,\n  \"detail\": \"CPF inválido\",\n  \"instance\": \"https://api.fiscalapi.com.br/api/triagem-ibs-cbs-produtor\",\n  \"request_id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"timestamp\": \"2026-12-22T13:15:32+00:00\"\n}"
+            },
+            {
+              "name": "422 - PAYLOAD_INVALIDO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/triagem-ibs-cbs-produtor",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "triagem-ibs-cbs-produtor"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cpf\": \"529.982.247-25\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"urn:fiscalapi:error:payload_invalido\",\n  \"title\": \"PAYLOAD_INVALIDO\",\n  \"status\": 422,\n  \"detail\": \"Parâmetros inválidos\",\n  \"instance\": \"https://api.fiscalapi.com.br/api/triagem-ibs-cbs-produtor\",\n  \"request_id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"timestamp\": \"2026-12-22T13:15:32+00:00\",\n  \"erros\": [\n    {\n      \"campo\": \"finalidade\",\n      \"mensagem\": \"Field required\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "429 - LIMITE_DIARIO_TRIAGEM",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/triagem-ibs-cbs-produtor",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "triagem-ibs-cbs-produtor"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cpf\": \"529.982.247-25\",\n  \"finalidade\": \"compra_de_produtor\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "38668"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"urn:fiscalapi:error:limite_diario_triagem\",\n  \"title\": \"LIMITE_DIARIO_TRIAGEM\",\n  \"status\": 429,\n  \"detail\": \"Limite diário da triagem atingido. Fale com a equipe para ampliar.\",\n  \"instance\": \"https://api.fiscalapi.com.br/api/triagem-ibs-cbs-produtor\",\n  \"request_id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"timestamp\": \"2026-12-22T13:15:32+00:00\",\n  \"limite\": 2000,\n  \"retry_after\": 38668\n}"
             }
           ]
         }
