@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FiscalAPI",
-    "description": "API REST da FiscalAPI para consultar inscrição estadual (IE) nos 27 estados, CNPJ, certidões negativas estaduais e federais, XML de NF-e e de CT-e pela chave de acesso, NFS-e do padrão nacional pela chave de acesso, emissão de NFS-e do padrão nacional, DIFAL de saída por UF de destino, triagem IBS/CBS do produtor rural, imóveis rurais (CNIR, SIGEF, CAR e registro de imóveis), Simples Nacional, status da SEFAZ e o catálogo de rejeições da NF-e.\n\nAutenticação: envie a sua chave no cabeçalho `X-API-Key`. A chave é criada no painel (app.fiscalapi.com.br); sem ela, ou com chave inválida, a resposta é 403.\n\nCobrança: as consultas usam o saldo do plano. Sem plano ou saldo, a chamada devolve 402. Para testar antes de assinar, use as 10 consultas grátis do mês no painel. Limite por minuto conforme o plano; acima dele, 429 com o cabeçalho Retry-After.\n\nDocumentação completa: https://docs.fiscalapi.com.br",
+    "description": "API REST da FiscalAPI para consultar inscrição estadual (IE) nos 27 estados, CNPJ, certidões negativas estaduais e federais, XML de NF-e e de CT-e pela chave de acesso, NFC-e pela chave de acesso, NFS-e do padrão nacional pela chave de acesso, emissão de NFS-e do padrão nacional, DIFAL de saída por UF de destino, triagem IBS/CBS do produtor rural, imóveis rurais (CNIR, SIGEF, CAR e registro de imóveis), Simples Nacional, status da SEFAZ e o catálogo de rejeições da NF-e.\n\nAutenticação: envie a sua chave no cabeçalho `X-API-Key`. A chave é criada no painel (app.fiscalapi.com.br); sem ela, ou com chave inválida, a resposta é 403.\n\nCobrança: as consultas usam o saldo do plano. Sem plano ou saldo, a chamada devolve 402. Para testar antes de assinar, use as 10 consultas grátis do mês no painel. Limite por minuto conforme o plano; acima dele, 429 com o cabeçalho Retry-After.\n\nDocumentação completa: https://docs.fiscalapi.com.br",
     "version": "1.0.0"
   },
   "servers": [
@@ -3740,6 +3740,176 @@
           "503": {
             "description": "Fonte oficial indisponível ou consulta temporariamente indisponível (header Retry-After)",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultar-nfce": {
+      "post": {
+        "tags": [
+          "NFC-e"
+        ],
+        "summary": "Consultar NFC-e por chave",
+        "description": "Retorna os dados de UMA NFC-e (modelo 65) a partir da chave de acesso: emitente, itens, totais, pagamentos, situação e, quando disponível, o XML (`tipo_xml` = `leitura`). Cobra só a nota encontrada. Fora das consultas grátis: precisa de plano ou de créditos extras.",
+        "operationId": "consultar_nfce_endpoint_api_consultar_nfce_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NfceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfceResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Saldo insuficiente para esta consulta. Assine um plano ou compre créditos extras.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave ausente, inválida ou revogada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por minuto excedido. Veja o cabeçalho Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroLimite"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultar-nfce-situacao": {
+      "post": {
+        "tags": [
+          "NFC-e"
+        ],
+        "summary": "Consultar a situação de uma NFC-e por chave",
+        "description": "Diz se UMA NFC-e existe, está autorizada ou foi cancelada, a partir da chave de acesso. Cobra só a nota encontrada.",
+        "operationId": "consultar_nfce_situacao_endpoint_api_consultar_nfce_situacao_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NfceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfceResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Saldo insuficiente para esta consulta. Assine um plano ou compre créditos extras.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave ausente, inválida ou revogada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroProblema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por minuto excedido. Veja o cabeçalho Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroLimite"
+                }
+              },
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroProblema"
@@ -9223,6 +9393,36 @@
           }
         ]
       },
+      "ConsumidorOut": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento",
+            "description": "CNPJ do consumidor empresa. Consumidor pessoa física: CPF mascarado (***.456.789-**)."
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome",
+            "description": "Nome do consumidor empresa. Pessoa física: sempre nulo."
+          }
+        },
+        "type": "object",
+        "title": "ConsumidorOut"
+      },
       "CreditosDaConta": {
         "properties": {
           "plano": {
@@ -10056,6 +10256,62 @@
           "creditos_cobrados"
         ],
         "title": "DifalSaidaResponse"
+      },
+      "EmitenteOut": {
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "title": "Cnpj"
+          },
+          "razao_social": {
+            "type": "string",
+            "title": "Razao Social"
+          },
+          "inscricao_estadual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inscricao Estadual"
+          },
+          "endereco": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endereco"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "uf": {
+            "type": "string",
+            "title": "Uf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cnpj",
+          "razao_social",
+          "uf"
+        ],
+        "title": "EmitenteOut"
       },
       "EmpresaCompativel": {
         "properties": {
@@ -11619,6 +11875,56 @@
         ],
         "title": "IssIn"
       },
+      "ItemOut": {
+        "properties": {
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "quantidade": {
+            "type": "number",
+            "title": "Quantidade"
+          },
+          "unidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade"
+          },
+          "valor_unitario": {
+            "type": "number",
+            "title": "Valor Unitario"
+          },
+          "valor_total": {
+            "type": "number",
+            "title": "Valor Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "descricao",
+          "quantidade",
+          "valor_unitario",
+          "valor_total"
+        ],
+        "title": "ItemOut"
+      },
       "ListaDeChaves": {
         "properties": {
           "itens": {
@@ -11952,6 +12258,224 @@
           "padrao_nacional"
         ],
         "title": "MunicipioOut"
+      },
+      "NfceNotaOut": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "numero": {
+            "type": "string",
+            "title": "Numero"
+          },
+          "serie": {
+            "type": "string",
+            "title": "Serie"
+          },
+          "emissao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emissao",
+            "description": "Data e hora de emissão (ISO 8601)."
+          },
+          "emitente": {
+            "$ref": "#/components/schemas/EmitenteOut"
+          },
+          "consumidor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsumidorOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo quando a nota não identifica o consumidor."
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "type": "array",
+            "title": "Itens"
+          },
+          "valor_total": {
+            "type": "number",
+            "title": "Valor Total",
+            "description": "Valor a pagar da nota, em reais."
+          },
+          "desconto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto"
+          },
+          "valor_pago": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Pago"
+          },
+          "troco": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Troco"
+          },
+          "tributos_aproximados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tributos Aproximados",
+            "description": "Total aproximado de tributos informado na nota."
+          },
+          "pagamentos": {
+            "items": {
+              "$ref": "#/components/schemas/PagamentoOut"
+            },
+            "type": "array",
+            "title": "Pagamentos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "numero",
+          "serie",
+          "emitente",
+          "itens",
+          "valor_total",
+          "pagamentos"
+        ],
+        "title": "NfceNotaOut"
+      },
+      "NfceRequest": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave",
+            "description": "Chave de acesso da NFC-e (44 posições, modelo 65). Separadores são ignorados."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chave"
+        ],
+        "title": "NfceRequest"
+      },
+      "NfceResponse": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "ok, nao_encontrado, erro ou uf_indisponivel."
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "creditos_cobrados": {
+            "type": "integer",
+            "title": "Creditos Cobrados",
+            "description": "Consultas do saldo gastas nesta chamada, na unidade antiga (a mesma do `cost` do 402); 0 quando não cobrou. Só a nota encontrada cobra. Não é valor em R$: o preço em R$ está no painel e no `preco` do 402."
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NfceNotaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "xml": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xml",
+            "description": "XML da nota, quando disponível, só para leitura: o consumidor pessoa física sai mascarado e saem os textos livres (informações complementares, observações, informações do item), os dados de pessoa de entrega, retirada e transportador, o contato do responsável técnico e o certificado de quem assinou (KeyInfo). Por isso ele não valida no XSD nem na assinatura digital."
+          },
+          "tipo_xml": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "leitura"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Xml",
+            "description": "leitura: XML só para leitura, com dados de pessoa e textos livres removidos. Não valida no XSD nem na assinatura digital."
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "status",
+          "mensagem",
+          "creditos_cobrados"
+        ],
+        "title": "NfceResponse"
       },
       "NfeXmlRequest": {
         "properties": {
@@ -13454,6 +13978,25 @@
         },
         "type": "object",
         "title": "OnrImoveisResponse"
+      },
+      "PagamentoOut": {
+        "properties": {
+          "forma": {
+            "type": "string",
+            "title": "Forma",
+            "description": "Forma de pagamento, como impressa na nota."
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forma",
+          "valor"
+        ],
+        "title": "PagamentoOut"
       },
       "PendenciaTriagem": {
         "properties": {
@@ -15269,6 +15812,69 @@
         ],
         "title": "SimplesNacionalResponse"
       },
+      "SituacaoOut": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "autorizada",
+              "cancelada",
+              "denegada",
+              "nao_existe",
+              "desconhecida"
+            ],
+            "title": "Codigo",
+            "description": "Situação da nota: autorizada, cancelada, denegada, nao_existe ou desconhecida."
+          },
+          "protocolo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocolo",
+            "description": "Número do protocolo de autorização."
+          },
+          "autorizada_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autorizada Em",
+            "description": "Data e hora da autorização (ISO 8601)."
+          },
+          "cancelada_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelada Em",
+            "description": "Data e hora do cancelamento (ISO 8601)."
+          },
+          "conferida_em": {
+            "type": "string",
+            "title": "Conferida Em",
+            "description": "Quando a situação foi conferida (ISO 8601)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "conferida_em"
+        ],
+        "title": "SituacaoOut"
+      },
       "SocioQSA": {
         "properties": {
           "nome": {
@@ -16408,6 +17014,10 @@
     {
       "name": "NF-e XML",
       "description": "XML da NF-e pela chave de acesso, com o seu certificado digital ou sem certificado."
+    },
+    {
+      "name": "NFC-e",
+      "description": "NFC-e (modelo 65) pela chave de acesso: a nota completa ou só a situação (autorizada ou cancelada)."
     },
     {
       "name": "NFS-e",
